@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mountain Tracker SC</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{margin:0;background:#0f172a;color:#e5e7eb;font-family:Segoe UI}
+.container{max-width:1200px;margin:auto;padding:30px}
+.main{display:grid;grid-template-columns:2fr 1fr;gap:25px}
+.card{background:#020617;padding:20px;border-radius:16px}
+.btn{background:#2563eb;color:white;border:none;padding:8px 14px;border-radius:10px}
+table{width:100%}
+td,th{padding:10px}
+</style>
+</head>
+
+<body>
+<div class="container">
+<center>
+    <h1>🏔️ Mountain Tracker 🏔️</h1>
+    <h1>Shann and CeyyL</h1>
+
+</center>
+
+
+<div class="main">
+
+<div>
+<div style="margin-bottom:10px">
+<button class="btn" onclick="loadFilter('all')">All</button>
+<button class="btn" onclick="loadFilter('done')">Summit</button>
+<button class="btn" onclick="loadFilter('todo')">Not Yet</button>
+</div>
+
+<div class="card">
+<table id="table">
+<thead>
+<tr><th>No</th><th>Nama</th><th>Summit</th><th>Foto</th></tr>
+</thead>
+<tbody>
+{% for m in mountains %}
+<tr>
+<td>{{ loop.index }}</td>
+<td>{{ m.name }}</td>
+<td>
+<input type="checkbox" {% if m.is_summit %}checked{% endif %} onchange="toggleSummit({{ m.id }}, this.checked)">
+</td>
+<td>
+{% if m.photo %}
+<img src="/static/uploads/{{ m.photo }}" width="60"><br>
+{% endif %}
+<form action="/upload/{{ m.id }}" method="POST" enctype="multipart/form-data">
+<input type="file" name="photo" required>
+<button class="btn">Upload</button>
+</form>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<form action="/add" method="POST" style="margin-top:15px">
+<input name="name" placeholder="Nama Gunung" required>
+<button class="btn">Tambah</button>
+</form>
+</div>
+
+<div class="card">
+<iframe src="/dashboard" style="width:100%;height:100%;border:none"></iframe>
+</div>
+
+</div>
+</div>
+
+<script>
+function toggleSummit(id, val){
+fetch(`/toggle/${id}`,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({is_summit:val?1:0})
+}).then(()=>document.querySelector("iframe").contentWindow.location.reload())
+}
+
+function loadFilter(type){
+fetch(`/filter/${type}`)
+.then(r=>r.json())
+.then(d=>{
+let tb=document.querySelector("#table tbody");
+tb.innerHTML="";
+d.data.forEach((m,i)=>{
+tb.innerHTML+=`
+<tr>
+<td>${i+1}</td>
+<td>${m.name}</td>
+<td><input type="checkbox" ${m.is_summit?"checked":""} onchange="toggleSummit(${m.id},this.checked)"></td>
+<td>${m.photo?`<img src="/static/uploads/${m.photo}" width="60">`:""}</td>
+</tr>`;
+})
+})
+}
+</script>
+</body>
+</html>

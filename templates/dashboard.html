@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{margin:0;background:#020617;color:white;font-family:Segoe UI}
+.card{padding:15px}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h3>Progress {{ progress }}%</h3>
+<p>Total: {{ total }}</p>
+<p>Summit: {{ summit }}</p>
+<p>Not Yet: {{ notyet }}</p>
+<canvas id="chart"></canvas>
+</div>
+
+<script>
+fetch("/dashboard/data")
+.then(r=>r.json())
+.then(d=>{
+new Chart(document.getElementById("chart"),{
+type:"doughnut",
+data:{
+labels:["Summit","Not Yet"],
+datasets:[{data:[d.summit,d.notyet]}]
+}
+})
+})
+</script>
+
+</body>
+</html>
